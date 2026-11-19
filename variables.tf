@@ -100,10 +100,10 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.bot_channels_registrations : (
-        v.description == null || (length(v.description) <= 512)
+        v.description == null || (length(v.description) >= 0 && length(v.description) <= 512)
       )
     ])
-    error_message = "[from validate.BotChannelRegistrationDescription: invalid when len(value) > 512]"
+    error_message = "must be between 0 and 512 characters"
   }
   validation {
     condition = alltrue([
@@ -153,6 +153,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 14 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 13 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
