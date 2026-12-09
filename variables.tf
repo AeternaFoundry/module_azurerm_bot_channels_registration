@@ -12,8 +12,8 @@ Optional:
     - cmk_key_vault_url
     - description
     - developer_app_insights_api_key
-    - developer_app_insights_api_key_key_vault_id (alternative to developer_app_insights_api_key - read from Key Vault instead)
-    - developer_app_insights_api_key_key_vault_secret_name (alternative to developer_app_insights_api_key - read from Key Vault instead)
+    - developer_app_insights_api_key_key_vault_id (with developer_app_insights_api_key_key_vault_secret_name, reads developer_app_insights_api_key from Key Vault instead)
+    - developer_app_insights_api_key_key_vault_secret_name (with developer_app_insights_api_key_key_vault_id, reads developer_app_insights_api_key from Key Vault instead)
     - developer_app_insights_application_id
     - developer_app_insights_key
     - display_name
@@ -24,6 +24,11 @@ Optional:
     - public_network_access_enabled
     - streaming_endpoint_enabled
     - tags
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -48,6 +53,12 @@ EOT
     cmk_key_vault_url                                    = optional(string)
     display_name                                         = optional(string)
     tags                                                 = optional(map(string))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
