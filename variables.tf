@@ -38,20 +38,20 @@ EOT
     name                                                 = string
     resource_group_name                                  = string
     sku                                                  = string
-    public_network_access_enabled                        = optional(bool)
-    microsoft_app_user_assigned_identity_id              = optional(string)
-    microsoft_app_tenant_id                              = optional(string)
-    icon_url                                             = optional(string)
-    endpoint                                             = optional(string)
-    developer_app_insights_application_id                = optional(string)
-    developer_app_insights_key                           = optional(string)
-    streaming_endpoint_enabled                           = optional(bool)
+    cmk_key_vault_url                                    = optional(string)
+    description                                          = optional(string)
     developer_app_insights_api_key                       = optional(string)
     developer_app_insights_api_key_key_vault_id          = optional(string)
     developer_app_insights_api_key_key_vault_secret_name = optional(string)
-    description                                          = optional(string)
-    cmk_key_vault_url                                    = optional(string)
+    developer_app_insights_application_id                = optional(string)
+    developer_app_insights_key                           = optional(string)
     display_name                                         = optional(string)
+    endpoint                                             = optional(string)
+    icon_url                                             = optional(string)
+    microsoft_app_tenant_id                              = optional(string)
+    microsoft_app_user_assigned_identity_id              = optional(string)
+    public_network_access_enabled                        = optional(bool)
+    streaming_endpoint_enabled                           = optional(bool)
     tags                                                 = optional(map(string))
     timeouts = optional(object({
       create = optional(string)
@@ -60,6 +60,14 @@ EOT
       update = optional(string)
     }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.bot_channels_registrations : (
+        (v.developer_app_insights_api_key_key_vault_id == null) == (v.developer_app_insights_api_key_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both developer_app_insights_api_key_key_vault_id and developer_app_insights_api_key_key_vault_secret_name, or neither"
+  }
   validation {
     condition = alltrue([
       for k, v in var.bot_channels_registrations : (
@@ -103,10 +111,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.bot_channels_registrations : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.bot_channels_registrations : (
         contains(["F0", "S1"], v.sku)
       )
     ])
-    error_message = "must be one of: F0, S1"
+    error_message = "must be one of: \"F0\", \"S1\""
   }
   validation {
     condition = alltrue([
@@ -122,7 +138,7 @@ EOT
         contains(["MultiTenant", "SingleTenant", "UserAssignedMSI"], v.microsoft_app_type)
       )
     ])
-    error_message = "must be one of: MultiTenant, SingleTenant, UserAssignedMSI"
+    error_message = "must be one of: \"MultiTenant\", \"SingleTenant\", \"UserAssignedMSI\""
   }
   validation {
     condition = alltrue([
@@ -131,6 +147,14 @@ EOT
       )
     ])
     error_message = "must be a valid UUID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.bot_channels_registrations : (
+        v.microsoft_app_user_assigned_identity_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.microsoft_app_user_assigned_identity_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -188,6 +212,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 10 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
